@@ -1,0 +1,4 @@
+tarefa;custo_ia_por_tarefa;minutos_humanos;valor_hora_humana;custo_total;valor_entregue_ao_cliente;fatia_do_valor;preco_sugerido;margem;observacao
+EXEMPLO - triagem de 200 e-mails de suporte por dia;0,80;10;60;=B2+C2/60*D2;400;0,25;=F2*G2;=(H2-E2)/H2;EXEMPLO FICTÍCIO: troque pelos seus números
+EXEMPLO - relatório semanal de vendas com gráficos;2,50;30;60;=B3+C3/60*D3;600;0,20;=F3*G3;=(H3-E3)/H3;EXEMPLO FICTÍCIO: troque pelos seus números
+EXEMPLO - correção de bug com teste e pull request;6,00;45;80;=B4+C4/60*D4;500;0,30;=F4*G4;=(H4-E4)/H4;EXEMPLO FICTÍCIO: troque pelos seus números

@@ -1,0 +1,58 @@
+{
+  "_aviso": "VALORES DE EXEMPLO. Não são o preço atual de nenhum modelo. Confira no site oficial do fornecedor (ex.: a página de preços da Anthropic) e troque os números antes de usar o resultado para cobrar alguém.",
+  "_unidade": "dólares (USD) por 1 milhão de tokens",
+  "_como_casa": "O script procura o nome exato do modelo; se não achar, procura a primeira chave de 'familias' contida no nome (ex.: 'opus' casa com 'claude-opus-5-5'); se nada casar, usa 'padrao'.",
+  "moeda": "USD",
+  "modelos": {
+    "claude-exemplo-grande": {
+      "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+      "entrada": 5.0,
+      "saida": 25.0,
+      "cache_escrita_5m": 6.25,
+      "cache_escrita_1h": 10.0,
+      "cache_leitura": 0.5
+    }
+  },
+  "familias": {
+    "opus": {
+      "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+      "entrada": 5.0,
+      "saida": 25.0,
+      "cache_escrita_5m": 6.25,
+      "cache_escrita_1h": 10.0,
+      "cache_leitura": 0.5
+    },
+    "fable": {
+      "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+      "entrada": 5.0,
+      "saida": 25.0,
+      "cache_escrita_5m": 6.25,
+      "cache_escrita_1h": 10.0,
+      "cache_leitura": 0.5
+    },
+    "sonnet": {
+      "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+      "entrada": 3.0,
+      "saida": 15.0,
+      "cache_escrita_5m": 3.75,
+      "cache_escrita_1h": 6.0,
+      "cache_leitura": 0.3
+    },
+    "haiku": {
+      "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+      "entrada": 1.0,
+      "saida": 5.0,
+      "cache_escrita_5m": 1.25,
+      "cache_escrita_1h": 2.0,
+      "cache_leitura": 0.1
+    }
+  },
+  "padrao": {
+    "_exemplo": "EXEMPLO, não é preço atual: confira no site oficial",
+    "entrada": 3.0,
+    "saida": 15.0,
+    "cache_escrita_5m": 3.75,
+    "cache_escrita_1h": 6.0,
+    "cache_leitura": 0.3
+  }
+}

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<!--
+  Guía (ES) del kit "Costo por resultado". Versiones: ../ (PT) y ../en/. Números de Anthropic: S-1 del 26/10/2026 (según la cobertura; trimestrales no auditados).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costo por resultado — mide el costo de cada tarea de tu agente y vende el resultado</title>
+<meta name="description" content="Kit gratis de INEMA para quien programa con Claude Code: mide cuánto costó cada tarea que entregó el agente, muestra dónde sobra el modelo caro y te ayuda a ponerle precio al resultado.">
+<meta property="og:title" content="Costo por resultado">
+<meta property="og:description" content="Usar IA ya es barato. Tu cliente no compra tokens. Cobra por el resultado. Kit gratis en inema.club, directo en internet.">
+<meta property="og:image" content="https://inematds.github.io/custo-por-resultado/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/custo-por-resultado/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/custo-por-resultado/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/custo-por-resultado/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206;      /* amarelo como preenchimento + letra sobre ele */
+    --amb-t:#FACC15;                      /* amarelo como letra: só no escuro */
+    --link:#FACC15; --foco:#FACC15;
+    --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo: só a marca e o idioma */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO: o teste dos 5 segundos acontece aqui */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
+  .hero h1{letter-spacing:-.03em}
+  .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
+  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem;color:var(--txt)}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em;color:var(--txt)}
+
+  /* caixa de imagem que ainda não existe */
+  .ph{margin:0;border:1.5px dashed var(--dash);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(127,127,150,.07) 14px 28px),var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;color:var(--mut)}
+  .ph svg{width:26px;height:26px}
+  .ph b{font:600 .8125rem/1.35 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .ph span{font-size:.9rem;line-height:1.4;max-width:26em}
+  .antesdepois{padding:0;aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;overflow:hidden}
+  .antesdepois .lado{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;text-align:left}
+  .antesdepois .lado + .lado{border-left:1.5px dashed var(--dash);background:rgba(250,204,21,.06)}
+  .antesdepois .rot{font:800 .8125rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+  .antesdepois .lado span{font-size:.9rem;max-width:none}
+  .antesdepois .selo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:max-content;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--dash);border-radius:12px;padding:12px 16px}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:38em}
+
+  /* passos: todos com a mesma forma */
+  .passos{margin-top:34px;display:grid;gap:16px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .passo > *{min-width:0}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.vigia{background:var(--fill);border-color:var(--fill);color:var(--tinta)}   /* o programa do kit */
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}            /* a IA: outra peça, outra cor */
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+  .ph-passo{aspect-ratio:4/3}
+  .dica{grid-column:1/-1;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px}
+  .dica b{font-family:Sora,sans-serif;font-weight:600}
+
+  /* vídeos: dois curtos, em pé */
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:16px;margin-top:26px}
+  .ph-short{aspect-ratio:9/16;padding:14px}
+
+  /* precisa / não faz */
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .depois{margin-top:18px;color:var(--mut);font-size:.97rem;display:grid;gap:6px}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  /* fecho */
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:34px;padding-bottom:48px}
+    .antesdepois{aspect-ratio:16/10}
+    .passo{grid-template-columns:1fr;gap:18px}
+    .ph-passo{aspect-ratio:16/9}
+    .duas{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .nome{margin-bottom:12px;font-size:.875rem}
+    .antesdepois{aspect-ratio:4/3} .antesdepois .selo{top:30%}
+    .lead{margin-top:16px}
+    .cta{margin-top:20px} .cta .btn{flex:1 1 auto}
+    .fatos{margin-top:20px}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .tag{margin-top:0}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .ph-short{padding:10px}
+    .pedido-barra .btn{width:100%}
+  }
+  /* ===== v2 completo: o que voltou ===== */
+  :root{--azul:#3B9EFF}
+  body.light{--azul:#0b63c4}
+  .topo .wrap{flex-wrap:wrap}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut);font-weight:600}
+  .menu a:hover{color:var(--txt)}
+  /* nome forte: VIGIA grande em azul (regra V11 do banner) + o nome do kit */
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+  /* passos sem imagem: uma coluna */
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passo{grid-template-columns:1fr;display:block}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  /* três jeitos */
+  .jeitos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .jeito{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .jeito:first-child{border-color:var(--fill)}
+  .jeito .num{font:600 .75rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jeito h3{font-size:1.35rem;font-weight:800}
+  .jeito .bom{font-weight:600}
+  .jeito p{font-size:.97rem}
+  .jeito .origem{margin-top:auto;color:var(--mut);font-size:.88rem}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash);color:var(--txt)}
+  .tabela-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  /* silêncio / bilhete */
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .mut{color:var(--mut);font-size:.97rem}
+  .partes{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
+  .bloco .lista{margin:8px 0 12px}
+  /* vídeos */
+  .videos{grid-template-columns:repeat(2,minmax(0,260px))}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+  /* prova */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.2rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+  #prova .sub{margin-top:20px;max-width:52em;font-size:.93rem}
+  @media (max-width:900px){
+    .publicos,.jeitos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+  }
+  @media (max-width:480px){
+    .numeros{grid-template-columns:1fr}
+    .videos{grid-template-columns:1fr 1fr}
+  }
+  .largo.m{max-width:760px}
+  /* topo: a imagem da direita ocupa a altura do texto, sem flutuar */
+  .hero .wrap{align-items:stretch}
+  .hero-img{display:flex}
+  .hero-img img{width:100%;height:100%;object-fit:cover}
+  .largo.topo-sec{margin:0 0 40px}
+  @media (max-width:900px){ .hero-img img{height:auto;aspect-ratio:3/2} }
+  .diag{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
+  .diag svg{width:100%;height:auto;display:block}
+  .diag .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font:600 .78rem Sora;color:var(--mut)}
+  .diag .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora;cursor:pointer}
+  .diag .ctl button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+  .nd rect{fill:var(--nd);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+  .nd.on rect{fill:var(--ndon);stroke:var(--amb)}
+  .nd.wait rect{stroke:var(--amb);stroke-dasharray:6 5}
+  .nd .t{font:700 15px Sora,sans-serif;fill:var(--txt)}
+  .nd .s{font:400 12.5px Inter,sans-serif;fill:var(--mut)}
+  .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
+  .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
+  .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
+  body.light .ping{fill:#854d0e}
+  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
+  .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  /* v2.2: duas imagens à direita no topo (banner ao lado do título, hero ao lado do botão) */
+  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
+  .h-top{grid-area:top}.h-bot{grid-area:bot}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+  .h-bot .lead{margin-top:0}
+  /* fluxo do vigia ao lado dos 4 passos */
+  .fluxo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+  .fluxo-diag{position:sticky;top:16px}
+  .fluxo .passos{margin-top:0;grid-template-columns:1fr}
+  .legenda{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+  .jeito .diag{margin-bottom:6px}
+  .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1"}
+    .fluxo{grid-template-columns:1fr}
+    .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
+  }
+  /* v2.3 */
+  .hero .wrap{align-items:start}
+  .h-top .lead{margin-top:18px}
+  .h-bot{align-self:start}
+  .hero .f1{align-self:start}
+  .hero .f2{align-self:center}
+  .fluxo-baixo{max-width:420px;margin:26px auto 0}
+  .passos{grid-template-columns:1fr !important;max-width:860px}
+  .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
+  .kicker-s{font:700 .78rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;text-align:center}
+  .diags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .questao .sub{margin-top:12px}
+  @media (max-width:900px){
+    .diags3{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  }
+  /* v2.4: respiro */
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+  .largo.topo-sec{margin:0}
+  #jeitos .jeitos{gap:24px;margin-top:32px}
+  #jeitos .tabela-wrap{margin-top:48px}
+  #jeitos .kicker-s{margin-top:56px !important;margin-bottom:16px}
+  #jeitos .diags3{gap:24px}
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  /* v2.5 */
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .origem{color:var(--mut);font-size:.9rem}
+  .jl-txt .analogia{margin-top:4px}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+  @media (max-width:900px){.jeito-l{grid-template-columns:1fr}.jl-diag{max-width:380px;width:100%;margin:0 auto}}
+  /* custo-por-resultado: banner sempre no topo (Nei, 02/12/2026) e manchete curta */
+  .hero .f2,.hero .f1{align-self:start}
+  .manchete{font-size:clamp(1.6rem,2.9vw,2.15rem)}
+  @media (max-width:480px){.manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}}
+  .video-vem{margin-top:22px;max-width:44em}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#jeitos">3 pasos</a><a href="#importantes">Dudas clave</a><a href="#comecar">En la práctica</a><a href="#video">Video</a><a href="#prova">Medido</a>
+  </nav>
+  <span class="lang" aria-label="Idioma"><a href="../">PT</a> <a href="../en/">EN</a> <a class="on" href="./" aria-current="true">ES</a></span>
+</div></div>
+
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="vigia">Costo</span> <span class="esp">por resultado</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Usar IA ya es barato.</span> <span class="l">Tu cliente no compra tokens.</span> <span class="l"><em>Cobra por el resultado.</em></span></span>
+    </h1>
+    <p class="lead">Anthropic gastaba en cómputo dos veces y media lo que facturaba; hoy gasta menos de la mitad. El modelo se vuelve una pieza más. Este kit mide cuánto costó cada tarea que tu agente entregó en Claude Code, muestra dónde sobra el modelo caro y te ayuda a ponerle precio al resultado.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-es.jpg" alt="Costo por resultado: mide cuánto cuesta cada tarea de tu agente y vende el resultado" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copiar la instrucción y empezar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#jeitos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Ver los 3 pasos</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. El medidor solo lee archivos de tu computadora y no envía nada.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Para quien ya usa Claude Code: guarda el historial que lee el kit.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>De 251% a 48% de los ingresos: el gasto de Anthropic en cómputo, según su documento de salida a bolsa.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="Manos en el teclado de una laptop con la lista de tareas y el costo de cada una" width="1100" height="619"></figure>
+</div></header>
+
+<main>
+
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">En una frase</p>
+  <p class="frase"><strong>Quieres saber cuánto cuesta cada cosa que entrega tu agente, para gastar menos y cobrar por lo que importa.</strong> Este kit gratuito lee el historial que Claude Code ya guarda en tu computadora y trae listos los tres pasos del video:</p>
+  <ul class="tres-j">
+    <li><b>medir</b>: el costo de cada tarea entregada, no de cada token (un token es el pedazo de texto que cobra el modelo);</li>
+    <li><b>elegir</b>: el modelo caro solo en la etapa que lo necesita, el barato en el resto;</li>
+    <li><b>vender</b>: una planilla que convierte el costo en precio por resultado.</li>
+  </ul>
+  <p class="mut">Los precios que trae el kit son de ejemplo: los revisas en el sitio oficial y los cambias.</p>
+</div></div></section>
+
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+  <p class="kicker">Para quién</p>
+  <h2>Es para ti si…</h2>
+  <div class="publicos">
+    <article class="pub"><img src="../assets/quem-freela.jpg" alt="Desarrolladora señala la pantalla después de cerrar un presupuesto" loading="lazy" width="760" height="507">
+      <h3>Vendes proyectos hechos con un agente</h3>
+      <p>Cobras por hora o por paquete y no sabes cuánto se comió la IA de cada entrega. Con el costo por tarea en la mano, el presupuesto deja de ser una adivinanza.</p>
+      <p class="usa">Usa: <b>medir</b> y <b>vender</b></p></article>
+    <article class="pub"><img src="../assets/quem-agencia.jpg" alt="Dueño de una pequeña agencia junto a un panel de costo por proyecto" loading="lazy" width="760" height="507">
+      <h3>Diriges una pequeña agencia</h3>
+      <p>Varios proyectos, varios clientes, una sola cuenta de IA. Ves qué cliente cuesta más, qué etapas pueden pasar a un modelo barato y dónde está escondido el margen.</p>
+      <p class="usa">Usa: <b>los tres pasos</b></p></article>
+    <article class="pub"><img src="../assets/quem-equipe.jpg" alt="Ingeniero le muestra a una colega una gráfica de costo en baja" loading="lazy" width="760" height="507">
+      <h3>Necesitas justificar el gasto</h3>
+      <p>En la empresa alguien pregunta "¿cuánto cuesta esta IA?". Respondes con costo por entrega (por bug corregido, por reporte), no con una factura que nadie entiende.</p>
+      <p class="usa">Usa: <b>medir</b> y <b>elegir</b></p></article>
+  </div>
+</div></section>
+
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-es.jpg" alt="Costo por resultado: costo por tarea, modelo correcto por etapa, precio por resultado" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">Cómo funciona</p>
+  <h2>Cómo funciona, en 4 pasos</h2>
+  <p class="sub">Tú pegas una instrucción y decides. La medición y las cuentas quedan a cargo de la IA y del programa.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>Pega la instrucción en Claude Code</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>Abres Claude Code en la carpeta de uno de tus proyectos y pegas la instrucción de esta página.</p></div>
+      <div class="quem"><span class="tag ia">La IA</span><p>Lee el kit, lo descarga en una carpeta aparte y te pide revisar los precios en el sitio oficial.</p></div>
+      <p class="porque"><span>Por qué</span>El precio de los modelos cambia. El kit no afirma precios: la tabla es tuya.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>El programa mide tus tareas</h3></header>
+      <div class="quem"><span class="tag vigia">El programa</span><p>Lee el historial de tus últimas conversaciones con Claude Code. Cada conversación es una tarea; suma lo que usó cada modelo y calcula el costo.</p></div>
+      <div class="quem"><span class="tag">Tú</span><p>Ves una tabla: fecha, lo que pediste, modelos, costo de cada tarea y el promedio. Los minutos de la tabla son el tiempo de conversación abierta, no tu trabajo.</p></div>
+      <p class="porque"><span>Por qué</span>La factura mensual dice cuánto gastaste. Solo el costo por tarea dice cuánto costó entregar.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>La IA señala dónde sobra el modelo caro</h3></header>
+      <div class="quem"><span class="tag ia">La IA</span><p>Divide las tareas más caras en etapas y dice cuáles pueden pasar a un modelo barato, siguiendo la guía de modelo por etapa.</p></div>
+      <div class="quem"><span class="tag">Tú</span><p>Dices que sí solo a lo que tenga sentido y vuelves a medir para comparar.</p></div>
+      <p class="porque"><span>Por qué</span>Un ahorro que genera retrabajo no es ahorro. Por eso se mide antes y después.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">4</span><h3>Le pones precio al resultado</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>En la planilla, juntas el costo de la IA, tus minutos y lo que vale la entrega para el cliente.</p></div>
+      <div class="quem"><span class="tag vigia">La planilla</span><p>Muestra el costo total, un precio sugerido y tu margen.</p></div>
+      <p class="porque"><span>Por qué</span>Si el costo de la IA baja, cobrar por token hace bajar tu precio también. Cobrar por el resultado, no.</p>
+    </article>
+  </div>
+</div></section>
+
+<!-- ========== OS 3 PASSOS ========== -->
+<section id="jeitos"><div class="wrap">
+  <p class="kicker">Los 3 pasos</p>
+  <h2>Medir, elegir, vender</h2>
+  <p class="sub">Son los tres pasos del video. Cada uno tiene una pieza lista en el kit.</p>
+  <div class="jeitos-l">
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Medir</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 420" role="img" aria-label="Diagrama de medir: una conversación se vuelve una tarea, los tokens se suman por modelo, entra el precio de tu tabla y sale el costo por tarea">
+<line class="lnk" x1="30" y1="76" x2="30" y2="342"/>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Una conversación = una tarea</text><text class="s" x="16" y="43">el historial que guarda Claude Code</text></g>
+<g class="nd wait" data-dwell="3200" data-checks="entrada|salida|caché escrito|caché leído ✓" data-pref="suma:" transform="translate(30,118)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Tokens por modelo</text><text class="s" x="16" y="43">cuatro tipos, cada uno con su precio</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,216)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · El precio de tu tabla</text><text class="s" x="16" y="43">lo revisas en el sitio oficial</text></g>
+<g class="nd" data-dwell="1500" transform="translate(30,314)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Costo por tarea</text><text class="s" x="16" y="43">tabla con total y promedio</text></g>
+<text class="ping" x="180" y="408" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Paso 1</p>
+      <h3>Medir el costo de cada tarea</h3>
+      <p class="bom">Para saber cuánto costó entregar, no cuánto costó el mes.</p>
+      <p>El programa del kit lee el historial de Claude Code, trata cada conversación como una tarea y suma lo que usó cada modelo: el texto que entró, el que salió y la caché (lo que el modelo guarda para no releer todo, que tiene su propio precio). Las ayudas que llamó la conversación (subagentes) entran en la misma cuenta.</p>
+      <p class="analogia"><b>Como en la vida diaria:</b> el recibo de luz dice cuánto gastó la casa en el mes. Para saber cuánto cuesta una ducha, tienes que mirar la regadera. Este paso es el medidor en la regadera.</p>
+      <ul class="chips"><li>una fila por tarea</li><li>total y promedio</li><li>exporta a planilla</li><li>modo anónimo para mostrar</li></ul>
+      <p class="origem">La pieza: <a href="https://github.com/inematds/custo-por-resultado/blob/main/custo_tarefa.py" target="_blank" rel="noopener">el medidor</a>, con la tabla de precios que tú editas.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Elegir</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 420" role="img" aria-label="Diagrama de elegir: clasificar y extraer en el modelo barato, planificar y revisar en el modelo caro">
+<line class="lnk" x1="30" y1="76" x2="30" y2="342"/>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Clasificar · barato</text><text class="s" x="16" y="43">¿queja, duda o venta?</text></g>
+<g class="nd" data-dwell="900" transform="translate(30,118)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Extraer · barato</text><text class="s" x="16" y="43">nombre, monto y fecha de la factura</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,216)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Planificar · caro</text><text class="s" x="16" y="43">un error aquí contamina el resto</text></g>
+<g class="nd wait" data-dwell="2800" data-checks="encontró un error|corregido|aprobado ✓" data-pref="revisión:" transform="translate(30,314)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Revisar · caro</text><text class="s" x="16" y="43">ve lo que el barato no ve</text></g>
+<text class="ping" x="180" y="408" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Paso 2</p>
+      <h3>El modelo caro solo donde hace falta</h3>
+      <p class="bom">Para no pagar el modelo de punta por sellar sobres.</p>
+      <p>Una tarea de agente se compone de etapas. Separar, extraer y dar formato tienen una respuesta correcta y se pueden verificar con una regla: funcionan bien en un modelo barato. Planificar, decidir a ciegas y revisar piden el modelo fuerte. La guía del kit trae la tabla etapa por etapa y una instrucción lista para que Claude Code arme esa división en tu proyecto.</p>
+      <p class="analogia"><b>Como en la vida diaria:</b> en una obra, el ingeniero hace el proyecto y revisa la estructura. Nadie le paga a un ingeniero para cargar ladrillos.</p>
+      <ul class="chips"><li>regla práctica: si se puede probar, va en el barato</li><li>mide antes y después</li><li>¿bajó la calidad? sube un nivel</li></ul>
+      <p class="origem">La pieza: <a href="https://github.com/inematds/custo-por-resultado/blob/main/MODELO-POR-ETAPA.es.md" target="_blank" rel="noopener">la guía de modelo por etapa</a>, sin precios afirmados.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Vender</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 420" role="img" aria-label="Diagrama de vender: costo de la IA más tus minutos, el valor para el cliente, y el precio con el margen">
+<line class="lnk" x1="30" y1="76" x2="30" y2="342"/>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Costo de la IA</text><text class="s" x="16" y="43">medido en el paso 1</text></g>
+<g class="nd" data-dwell="900" transform="translate(30,118)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Más tus minutos</text><text class="s" x="16" y="43">lo que todavía haces a mano</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="horas ahorradas|ventas extra|error evitado ✓" data-pref="cuenta:" transform="translate(30,216)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Valor para el cliente</text><text class="s" x="16" y="43">lo que la entrega le deja a él</text></g>
+<g class="nd" data-dwell="1500" transform="translate(30,314)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Precio y margen</text><text class="s" x="16" y="43">una parte del valor, no del token</text></g>
+<text class="ping" x="180" y="408" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Paso 3</p>
+      <h3>Vender el resultado</h3>
+      <p class="bom">Para que tu precio no caiga junto con el precio de la IA.</p>
+      <p>La planilla del kit junta el costo de la IA por tarea, tus minutos y el valor que la entrega tiene para el cliente. El precio sugerido es una parte de ese valor, y la planilla muestra el margen. Trae tres filas de ejemplo ficticio para que las borres y pongas las tuyas.</p>
+      <p class="analogia"><b>Como en la vida diaria:</b> el plomero no cobra por el tiempo de la llave inglesa. Cobra por la fuga resuelta. Que la herramienta sea más barata no baja el precio del arreglo.</p>
+      <ul class="chips"><li>costo total</li><li>precio sugerido</li><li>margen</li><li>versión con coma decimal</li></ul>
+      <p class="origem">La pieza: la <a href="https://github.com/inematds/custo-por-resultado/blob/main/planilha-preco-por-resultado.csv" target="_blank" rel="noopener">planilla de precio por resultado</a> (se abre en Excel o Google Sheets con punto decimal; también hay una versión -br, con coma decimal, para planillas en portugués).</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>Medir</th><th>Elegir</th><th>Vender</th></tr></thead>
+    <tbody>
+      <tr><th>Pregunta</th><td>¿cuánto costó cada entrega?</td><td>¿qué etapa puede pasar al modelo barato?</td><td>¿cuánto cobro por esto?</td></tr>
+      <tr><th>Pieza del kit</th><td>el programa y la tabla de precios</td><td>la guía de modelo por etapa</td><td>la planilla</td></tr>
+      <tr><th>Quién lo hace</th><td>el programa, solo</td><td>la IA propone, tú apruebas</td><td>tú, con tus números</td></tr>
+      <tr><th>Lo que sale</th><td>costo por tarea, total y promedio</td><td>una división de etapas por modelo</td><td>precio sugerido y margen</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+</div></section>
+
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Dudas clave</p>
+  <h2>Dudas sobre el número y el costo</h2>
+
+  <div class="questao" id="assinatura">
+  <h3 class="q-tit"><span>1</span>Pago una suscripción. ¿Para qué quiero el costo por token?</h3>
+  <p class="sub">Con la suscripción mensual no recibes una cuenta por token. Aun así, el número sirve para dos cosas.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Comparar tareas</h3>
+      <p>¿Qué entrega consume más? ¿Qué cliente pesa más? El costo estimado lo responde, aunque pagues un monto fijo al mes. Y muestra cuándo se va a apretar el límite del plan.</p>
+    </div>
+    <div class="bloco">
+      <h3>Ponerle precio a lo que vendes</h3>
+      <p>Si algún día el agente corre en la cuenta de un cliente, o dentro de tu producto, el costo por tarea es el piso de tu precio. El programa lo avisa al final: es lo que costaría pagando por token, no tu factura.</p>
+    </div>
+  </div>
+  </div>
+
+  <div class="questao" id="precos">
+  <h3 class="q-tit"><span>2</span>¿Los precios que trae el kit son los de hoy?</h3>
+  <p class="sub">No. Son valores de ejemplo, marcados como ejemplo en el propio archivo. El precio de los modelos cambia, y un kit gratuito no debe afirmar un número que se vuelve viejo.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Lo que haces tú</h3>
+      <p>Abres la página oficial de precios del proveedor y copias los valores a la tabla del kit. La instrucción de esta página le pide a la IA que te lo recuerde antes de concluir cualquier cosa.</p>
+    </div>
+    <div class="bloco">
+      <h3>¿Modelo nuevo, sin precio?</h3>
+      <p>El programa usa un precio por defecto y avisa al final de la tabla qué modelo quedó sin precio propio. Lo agregas y vuelves a correrlo.</p>
+    </div>
+  </div>
+  </div>
+
+  <div class="questao" id="barato">
+  <h3 class="q-tit"><span>3</span>¿Entonces la IA va a ser gratis?</h3>
+  <p class="sub">El número de Anthropic muestra eficiencia, no el fin del gasto. Vale la pena leer los dos lados.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Lo que bajó</h3>
+      <p>El gasto en cómputo por cada dólar facturado. Detrás de eso está lo que la empresa llama compute multiplier: hacer el mismo trabajo con menos máquina. En su ejemplo, un entrenamiento que pedía 100 unidades de cómputo, con un multiplicador de 4 veces, corre con 25.</p>
+      <p class="medido">Números trimestrales, todavía sin auditar.</p>
+    </div>
+    <div class="bloco">
+      <h3>Lo que no bajó</h3>
+      <p>El gasto total. Según la misma cobertura, el gasto absoluto en cómputo sigue subiendo: no compra menos máquinas, le saca más a cada una. Para quien construye, la pieza se abarata; el valor está en medir y vender el resultado.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en la vida diaria:</b> el foco LED gasta mucho menos que el antiguo, y aun así la cuenta de luz de las ciudades no desapareció. Prendemos más focos.</p>
+  </div>
+</div></section>
+
+<!-- ========== ANTES DE INSTALAR ========== -->
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Antes de instalar</p>
+  <h2>Lo que necesitas tener, y lo que el kit no promete</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Necesitas</h3>
+      <ul class="lista sim">
+        <li><div><strong>Claude Code ya en uso en tu computadora.</strong><span>Es el que guarda el historial que lee el kit. Sin conversaciones, no hay nada que medir.</span></div></li>
+        <li><div><strong>Python 3 (el lenguaje en el que está escrito el medidor).</strong><span>Viene instalado en Linux y macOS. Si falta, tu IA lo instala con tu sí.</span></div></li>
+        <li><div><strong>Cinco minutos para revisar los precios.</strong><span>En la página oficial del proveedor del modelo.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>El kit no promete</h3>
+      <ul class="lista">
+        <li><div><strong>Mostrar tu factura exacta.</strong><span>Es una estimación con la tabla que llenaste.</span></div></li>
+        <li><div><strong>Medir otras herramientas por sí solo.</strong><span>Lee el historial de Claude Code. Otra herramienta requiere adaptar la lectura (el playbook muestra dónde).</span></div></li>
+        <li><div><strong>Decir cuánto va a pagar tu cliente.</strong><span>La planilla hace la cuenta; el valor de la entrega lo sabes tú.</span></div></li>
+        <li><div><strong>Cambiar tu proyecto sin pedirte permiso.</strong><span>La instrucción le pide a la IA solo analizar hasta que digas que sí.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">En la práctica</p>
+  <h2>Para empezar, pega esta instrucción en tu IA</h2>
+  <ol class="tres">
+    <li><p>Abre <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> (o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a>) en la carpeta de un proyecto en el que ya hayas trabajado con él.</p></li>
+    <li><p>Pega la instrucción. La IA descarga el kit, mide tus últimas tareas y te explica el resultado en lenguaje sencillo.</p></li>
+    <li><p>Revisa los precios cuando te lo pida, di que sí solo a lo que tenga sentido y llena la planilla con una tarea tuya.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>El texto es para la IA. Tú solo tienes que copiarlo.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar la instrucción</span></button>
+    </div>
+<pre id="pedidoTxt">Lee el repositorio https://github.com/inematds/custo-por-resultado (README, custo_tarefa.py, MODELO-POR-ETAPA.md y la planilla). Después, sin cambiar nada en mi proyecto: 1) descarga el kit en una carpeta aparte y, desde dentro de la carpeta de este proyecto, corre custo_tarefa.py con --aqui --ultimas 10 --por-modelo (si no lo encuentra, usa --listar-projetos y elige la carpeta de este proyecto); 2) explícame en lenguaje sencillo cuánto costó cada tarea y cuáles fueron las más caras (los minutos de la tabla son conversación abierta, no trabajo); 3) dime qué etapas de esas tareas podrían pasar a un modelo más barato, siguiendo MODELO-POR-ETAPA.md; 4) ayúdame a llenar la planilla de precio por resultado con una tarea real mía. Recuerda que los precios de precos.json son de ejemplo: pídeme revisarlos en el sitio oficial antes de concluir. Si vas a mostrarme la tabla fuera de aquí, usa --anonimo. No instales ni cambies nada en mi proyecto antes de mi sí.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>¿Solo quieres entenderlo, sin instalar?</h3><p class="mut">Los tres flujos animados de arriba explican el kit completo. No hay versión en línea, porque el kit lee archivos de tu computadora y no envía nada.</p></div>
+    <div class="bloco"><h3>¿Dónde lo descargo?</h3><p class="mut">No hay instalador: son tres archivos y un programa pequeño. Todo está en el repositorio <a href="https://github.com/inematds/custo-por-resultado" target="_blank" rel="noopener">github.com/inematds/custo-por-resultado</a>.</p></div>
+    <div class="bloco"><h3>¿Es técnico?</h3><p class="mut">Las opciones del programa, la salida de ejemplo y las pruebas están en el <a href="https://github.com/inematds/custo-por-resultado/blob/main/README.es.md#instalación-técnica" target="_blank" rel="noopener">README</a>. La salida del medidor y las columnas de la planilla están en portugués. Para construir todo desde cero: <a href="https://github.com/inematds/custo-por-resultado/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir desde cero (playbook)</a> (en portugués).</p></div>
+  </div>
+</div></div></section>
+
+<!-- ========== VÍDEO ========== -->
+<section id="video"><div class="wrap">
+  <p class="kicker">Video</p>
+  <h2>El video de este kit (próximamente)</h2>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+  <p class="sub video-vem">El video de este kit está en producción: el número de Anthropic, el susto del mercado y los tres pasos. Aparecerá aquí en cuanto se publique. Mientras tanto, los otros videos y kits están en <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>.</p>
+</div></section>
+
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+  <p class="kicker">Medido</p>
+  <h2>Los números detrás del kit</h2>
+  <div class="numeros">
+    <div class="numero"><b>251%</b><span>de los ingresos fue el gasto de Anthropic en cómputo e infraestructura en el 1er trimestre de 2025.</span></div>
+    <div class="numero"><b>48%</b><span>de los ingresos fue ese mismo gasto en el 2º trimestre de 2026.</span></div>
+    <div class="numero"><b>~US$ 2</b><span>de ingresos por cada US$ 1 de cómputo en el 2º trimestre de 2026 (cerca de 11.6 mil millones contra 5.6 mil millones).</span></div>
+    <div class="numero"><b>5 de 5</b><span>pruebas del programa pasan, con un historial ficticio; también corrió con conversaciones reales de Claude Code el 07/12/2026.</span></div>
+  </div>
+  <p class="sub">Fuente de los tres primeros: el documento de salida a bolsa de Anthropic (S-1, 26/10/2026), según la cobertura de la prensa especializada. Son números trimestrales, todavía sin auditar. El gasto absoluto en cómputo sigue subiendo.</p>
+</div></section>
+
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Preguntas</p>
+  <h2>Preguntas antes de empezar</h2>
+  <div class="faq">
+    <details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. El programa solo lee archivos de tu computadora y no llama a ningún servicio, así que correrlo no cuesta nada.</p></details>
+    <details><summary>¿Mis datos salen de mi computadora?</summary><p>El medidor no envía nada: el historial se queda donde está. Cuando tu IA lee la tabla para explicártela, lo que ve sigue sus propias reglas, como cualquier otro archivo que le muestres. Para mostrarle la tabla a alguien, el modo anónimo oculta el nombre del proyecto y el texto de tus pedidos.</p></details>
+    <details><summary>¿Qué cuenta como una tarea?</summary><p>Una conversación de Claude Code, del primer pedido al final, con los subagentes que llamó. Si sueles hacer varias entregas en la misma conversación, conviene abrir una conversación por entrega.</p></details>
+    <details><summary>¿Funciona con Codex?</summary><p>El programa lee el historial de Claude Code. Codex puede correr la instrucción y ayudarte, pero para medir sus conversaciones habría que adaptar la lectura; el playbook muestra qué parte cambiar.</p></details>
+    <details><summary>¿Necesito programar?</summary><p>No. Pegas la instrucción y la IA corre el programa y te explica el resultado. Para entender la tabla, basta con saber leer una planilla.</p></details>
+  </div>
+</div></div></section>
+
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+  <h2>Y tú: ¿cobras por el uso de la IA o por el resultado?</h2>
+  <p>Cuéntanos y mira otros kits gratis en <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, directo en internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Ir a la instrucción</a></div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Costo por resultado · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/custo-por-resultado" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+(function(){
+  /* tema: sai do topo e vai para o rodapé */
+  var K='custo-por-resultado-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? 'Tema oscuro' : 'Tema claro'; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  /* copiar o pedido: cópia direta primeiro (funciona com a página aberta como arquivo), depois a área de transferência */
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent='Copiado'; av.textContent='Pedido copiado.'; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent='Selecciona el texto y cópialo'; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);   /* se o navegador não responder, deixa o texto selecionado */
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Diagramas: um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=650, PAUSA_FIM=1600;
+  var LBL={pausar:'Pausar',repetir:'Repetir'};
+  var diags=[].slice.call(document.querySelectorAll('[data-diag]')).map(function(el){
+    var svg=el.querySelector('svg'),nds=[].slice.call(svg.querySelectorAll('.nd')),tok=svg.querySelector('.tok'),ring=svg.querySelector('.ring'),ping=svg.querySelector('[data-ping]'),btn=el.querySelector('[data-btn]');
+    var pts=nds.map(function(n){var m=/translate\(([\d.]+),([\d.]+)\)/.exec(n.getAttribute('transform'));return{x:+m[1],y:+m[2]+28,dw:+(n.getAttribute('data-dwell')||900),ck:(n.getAttribute('data-checks')||'').split('|').filter(Boolean),pref:n.getAttribute('data-pref')||''}});
+    var tl=[],acc=0;pts.forEach(function(p,i){if(i>0){tl.push({k:'m',a:i-1,b:i,t0:acc,t1:acc+MOVE});acc+=MOVE}tl.push({k:'d',i:i,t0:acc,t1:acc+p.dw});acc+=p.dw});
+    var d={el:el,nds:nds,tok:tok,ring:ring,ping:ping,btn:btn,pts:pts,tl:tl,total:acc+PAUSA_FIM,t:0,vis:false,play:!reduz,fim:false};
+    btn.onclick=function(){if(d.fim||reduz){d.t=0;d.fim=false;d.play=true}else d.play=!d.play;btn.textContent=d.play?LBL.pausar:LBL.repetir;if(reduz&&d.play)reduzFinal(d,true);kick()};
+    if(reduz){btn.textContent=LBL.repetir;reduzFinal(d)}else desenha(d,0);
+    return d});
+  function reduzFinal(d,toca){if(toca){d.play=true;return}var p=d.pts[d.pts.length-1];d.nds.forEach(function(n){n.classList.add('on')});d.tok.setAttribute('cx',p.x);d.tok.setAttribute('cy',p.y);d.ping.textContent='';d.play=false}
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function desenha(d,t){
+    var seg=null;for(var i=0;i<d.tl.length;i++){if(t>=d.tl[i].t0&&t<d.tl[i].t1){seg=d.tl[i];break}}
+    var x,y,ativo,txt='',anel=0;
+    if(!seg){var p=d.pts[d.pts.length-1];x=p.x;y=p.y;ativo=d.pts.length-1}
+    else if(seg.k==='m'){var a=d.pts[seg.a],b=d.pts[seg.b],f=ease((t-seg.t0)/(seg.t1-seg.t0));x=a.x;y=a.y+(b.y-a.y)*f;ativo=seg.a}
+    else{var q=d.pts[seg.i];x=q.x;y=q.y;ativo=seg.i;if(q.ck.length){var fr=(t-seg.t0)/(seg.t1-seg.t0),k=Math.min(q.ck.length-1,Math.floor(fr*q.ck.length));txt=q.pref+' '+q.ck[k];anel=(fr*q.ck.length)%1}}
+    d.nds.forEach(function(n,j){n.classList.toggle('on',j<=ativo)});
+    d.tok.setAttribute('cx',x);d.tok.setAttribute('cy',y);
+    d.ring.setAttribute('cx',x);d.ring.setAttribute('cy',y);d.ring.setAttribute('r',10+anel*22);d.ring.style.opacity=anel?(1-anel)*.8:0;
+    d.ping.textContent=txt;
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){diags.forEach(function(d){if(d.el===e.target)d.vis=e.isIntersecting})});kick()},{threshold:.15}):null;
+  diags.forEach(function(d){if(io)io.observe(d.el);else d.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&diags.some(function(d){return d.vis&&d.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult);ult=now;var algum=false;
+    diags.forEach(function(d){if(!d.vis||!d.play)return;algum=true;d.t+=dt;if(d.t>=d.total){d.t=0}desenha(d,d.t)});
+    if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
