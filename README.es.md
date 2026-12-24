@@ -35,6 +35,25 @@ Si vas a mostrarme la tabla fuera de aquí, usa --anonimo.
 No instales ni cambies nada en mi proyecto antes de que yo diga que sí.
 ```
 
+## Qué incluye el kit
+
+Este kit te ayuda a saber cuánto cuesta cada tarea que entrega tu agente, gastar menos en modelos caros y ponerle precio al resultado. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Medidor de costo por tarea](custo_tarefa.py)**: lee el historial de Claude Code y muestra el costo estimado de cada conversación, el costo total y el promedio por tarea.
+- **[Tabla de precios editable](precos.json)**: guarda los precios de cada modelo que se usan en el cálculo. Trae valores de ejemplo para que los revises y los cambies.
+- **[Guía de modelo por etapa](MODELO-POR-ETAPA.es.md)**: muestra en qué etapas usar el modelo barato, el intermedio o el caro, con un ejemplo y el motivo de cada elección.
+- **[Instrucción lista para dividir las etapas](MODELO-POR-ETAPA.es.md)**: le pide a tu IA un plan para elegir qué modelo usar en cada etapa de tu proyecto y espera a que le des el sí antes de cambiar algo.
+- **[Planilla de precio por resultado](planilha-preco-por-resultado-br.csv)**: calcula el costo total, el precio sugerido y el margen (lo que te queda del precio) con los números que ingresas.
+
+**Qué más incluye**
+
+- **[Planilla con punto decimal](planilha-preco-por-resultado.csv)**: trae el mismo cálculo y los mismos ejemplos para quienes usan una planilla configurada en inglés.
+- **[Playbook para armar el kit desde cero (en portugués)](PLAYBOOK.md)**: te enseña a armar el kit en 9 pasos, con comandos, instrucciones para la IA y soluciones a errores comunes.
+- **[Pruebas del medidor](test_custo_tarefa.py)**: verifican los cálculos con un historial ficticio y comprueban que cada respuesta se cuente una sola vez.
+- **[Guía de modelos en inglés y español](MODELO-POR-ETAPA.en.md)**: incluye la guía de modelo por etapa en otros dos idiomas. Este archivo corresponde a la versión en inglés.
+
 ---
 
 ## El proceso, de principio a fin

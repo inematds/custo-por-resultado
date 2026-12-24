@@ -17,6 +17,25 @@ the Claude Code history; nothing leaves your machine.
 📖 **Guide (landing page + how to use):** https://inematds.github.io/custo-por-resultado/guia/en/
 🎬 **Video:** coming soon on the INEMA channel.
 
+## What’s in the kit
+
+This kit helps you see what each task your agent delivers costs, spend less on expensive models, and set a price per result. Here’s what you get:
+
+**The main pieces**
+
+- **[Cost-per-task meter](custo_tarefa.py)**: reads your Claude Code history and shows the estimated cost of each conversation, the total cost, and the average cost per task.
+- **[Editable price table](precos.json)**: stores the model prices used in the calculations and comes with example prices for you to check and replace.
+- **[Model-per-step guide](MODELO-POR-ETAPA.en.md)**: shows when to use a cheap, mid-tier, or expensive model, with examples and reasons for each choice.
+- **[Ready-made prompt for splitting up the steps](MODELO-POR-ETAPA.en.md)**: asks your AI to plan which model to use for each step in your project and waits for your approval before making any changes.
+- **[Price-per-result spreadsheet](planilha-preco-por-resultado-br.csv)**: uses the numbers you enter to calculate the total cost, suggested price, and margin (what's left after costs).
+
+**What else is included**
+
+- **[Spreadsheet with decimal points](planilha-preco-por-resultado.csv)**: includes the same calculations and examples for spreadsheets set to English.
+- **[Playbook for building the kit from scratch (in Portuguese)](PLAYBOOK.md)**: walks you through building the kit in nine steps, with commands, AI prompts, and fixes for common errors.
+- **[Meter tests](test_custo_tarefa.py)**: use sample conversation history to verify the calculations and make sure the same response isn't counted twice.
+- **[Model guide in English and Spanish](MODELO-POR-ETAPA.en.md)**: provides the model-per-step guide in two additional languages. This is the English version.
+
 ## Start with the request (no manual installation)
 
 Open Claude Code (or Codex) in one of your project folders and paste:

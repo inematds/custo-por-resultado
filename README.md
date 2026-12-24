@@ -33,6 +33,25 @@ Se for me mostrar a tabela fora daqui, use --anonimo.
 Não instale nem mude nada no meu projeto antes do meu sim.
 ```
 
+## O que vem no kit
+
+Este kit serve para você saber quanto custa cada tarefa que o seu agente entrega, gastar menos com modelos caros e chegar a um preço pelo resultado. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Medidor de custo por tarefa](custo_tarefa.py)**: lê o histórico do Claude Code e mostra o custo estimado de cada conversa, com total e média por tarefa.
+- **[Tabela de preços editável](precos.json)**: guarda o preço de cada tipo de modelo usado na conta; vem com valores de exemplo para você conferir e trocar.
+- **[Guia de modelo por etapa](MODELO-POR-ETAPA.md)**: mostra em quais etapas usar o modelo barato, o intermediário ou o caro, com exemplo e motivo.
+- **[Pedido pronto para dividir as etapas](MODELO-POR-ETAPA.md)**: pede à sua IA um plano de qual modelo usar em cada etapa do seu projeto e espera o seu sim antes de mudar algo.
+- **[Planilha de preço por resultado](planilha-preco-por-resultado-br.csv)**: calcula custo total, preço sugerido e margem (o que sobra do preço) com os números que você preenche.
+
+**O que vem junto**
+
+- **[Planilha com ponto decimal](planilha-preco-por-resultado.csv)**: traz a mesma conta e os mesmos exemplos para quem usa planilha configurada em inglês.
+- **[Playbook para construir do zero](PLAYBOOK.md)**: ensina a montar o kit em 9 passos, com comandos, pedidos para a IA e correção dos erros comuns.
+- **[Testes do medidor](test_custo_tarefa.py)**: confere as contas com um histórico fictício, incluindo não somar a mesma resposta duas vezes.
+- **[Guia de modelos em inglês e espanhol](MODELO-POR-ETAPA.en.md)**: traz o guia de modelo por etapa em outros dois idiomas; este é o arquivo em inglês.
+
 ---
 
 ## O processo, do início ao fim
