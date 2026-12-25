@@ -17,6 +17,13 @@ the Claude Code history; nothing leaves your machine.
 📖 **Guide (landing page + how to use):** https://inematds.github.io/custo-por-resultado/guia/en/
 🎬 **Video:** coming soon on the INEMA channel.
 
+## How much it costs
+
+The guide and the kit are free, and measuring costs doesn't use any AI. You need to already have Claude Code, with your plan or account. The prompts you paste into the AI use up your plan's limit; if your account is pay-as-you-go, you'll be charged. Check the price on the official site.
+
+- **🧠 AI:** Explains how much each task cost, suggests where to use a cheaper model, and sets up the breakdown into steps. This uses up your plan's limit.
+- **⚙️ Software, no AI:** The Python meter reads the history on your computer, adds up the tokens, and estimates the cost. The spreadsheet calculates price and margin. None of this uses AI.
+
 ## What’s in the kit
 
 This kit helps you see what each task your agent delivers costs, spend less on expensive models, and set a price per result. Here’s what you get:

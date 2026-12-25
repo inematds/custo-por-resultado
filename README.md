@@ -33,6 +33,13 @@ Se for me mostrar a tabela fora daqui, use --anonimo.
 Não instale nem mude nada no meu projeto antes do meu sim.
 ```
 
+## Quanto custa
+
+O guia e o kit são grátis, e medir os custos não gasta IA. Você precisa já ter o Claude Code, com seu plano ou conta. Os pedidos que você cola na IA gastam o limite do plano; se a sua conta paga por uso, há cobrança. Confira o preço no site oficial.
+
+- **🧠 IA:** Explica quanto custou cada tarefa, sugere onde usar modelo mais barato e monta a divisão por etapas. Isso gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** O medidor em Python lê o histórico no seu computador, soma os tokens e estima o custo. A planilha calcula preço e margem. Nada disso gasta IA.
+
 ## O que vem no kit
 
 Este kit serve para você saber quanto custa cada tarefa que o seu agente entrega, gastar menos com modelos caros e chegar a um preço pelo resultado. Para isso, você recebe:
